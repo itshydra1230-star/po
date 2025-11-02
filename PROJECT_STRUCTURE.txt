@@ -1,0 +1,281 @@
+TRAIN BOOKING SYSTEM - PROJECT STRUCTURE
+=========================================
+
+Root Directory
+│
+├── 📄 README.md                    # Main documentation
+├── 📄 QUICK_START.md               # Quick reference guide
+├── 📄 SETUP_INSTRUCTIONS.md        # Detailed setup
+├── 📄 TROUBLESHOOTING.md           # Common issues & solutions
+├── 📄 PROJECT_SUMMARY.md           # Complete project overview
+├── 📄 FEATURES.md                  # Complete features list
+├── 📄 PROJECT_STRUCTURE.txt        # This file
+│
+├── 📄 package.json                 # Dependencies & scripts
+├── 📄 .env                         # Environment variables
+├── 📄 .gitignore                   # Git ignore rules
+├── 📄 vite.config.ts              # Vite configuration
+├── 📄 tsconfig.json               # TypeScript config
+├── 📄 tailwind.config.js          # Tailwind CSS config
+├── 📄 index.html                  # HTML entry point
+│
+├── 📁 server/                      # Backend (Node.js/Express)
+│   ├── 📄 index.js                # Express server entry
+│   │
+│   ├── 📁 config/
+│   │   └── 📄 supabase.js         # Database connection
+│   │
+│   ├── 📁 middleware/
+│   │   └── 📄 auth.js             # JWT auth & token generation
+│   │
+│   ├── 📁 routes/
+│   │   ├── 📄 auth.js             # Auth endpoints (login/register)
+│   │   ├── 📄 trains.js           # Train search & availability
+│   │   ├── 📄 bookings.js         # Booking CRUD operations
+│   │   └── 📄 admin.js            # Admin reports & analytics
+│   │
+│   └── 📁 utils/
+│       └── 📄 encryption.js       # Caesar cipher functions
+│
+└── 📁 src/                         # Frontend (React/TypeScript)
+    ├── 📄 main.tsx                # React entry point
+    ├── 📄 App.tsx                 # Main app with routing
+    ├── 📄 index.css               # Global styles
+    ├── 📄 vite-env.d.ts           # Vite type definitions
+    │
+    ├── 📁 components/              # Reusable components
+    │   ├── 📄 Navbar.tsx          # Navigation bar
+    │   └── 📄 ProtectedRoute.tsx  # Route guard HOC
+    │
+    ├── 📁 contexts/                # React contexts
+    │   └── 📄 AuthContext.tsx     # Auth state management
+    │
+    ├── 📁 services/                # API layer
+    │   └── 📄 api.ts              # API service class
+    │
+    └── 📁 pages/                   # Page components
+        ├── 📄 Login.tsx           # User login page
+        ├── 📄 Register.tsx        # User registration page
+        ├── 📄 Home.tsx            # User dashboard/landing
+        ├── 📄 SearchTrains.tsx    # Train search interface
+        ├── 📄 BookTicket.tsx      # Booking form
+        ├── 📄 BookingHistory.tsx  # User's booking list
+        ├── 📄 AdminDashboard.tsx  # Admin home
+        ├── 📄 AdminBookings.tsx   # All bookings view
+        ├── 📄 AdminReports.tsx    # Analytics & reports
+        ├── 📄 TrainOccupancy.tsx  # Occupancy report
+        └── 📄 NotFound.tsx        # 404 error page
+
+
+DATABASE SCHEMA (Supabase/PostgreSQL)
+======================================
+
+┌─────────────────────────────────────────────────────────────┐
+│ USERS TABLE                                                 │
+├─────────────────────────────────────────────────────────────┤
+│ • id (uuid, PK)                                            │
+│ • email (text, unique)                                     │
+│ • password (text, encrypted)                               │
+│ • full_name (text)                                         │
+│ • phone (text)                                             │
+│ • role (text: 'user' | 'admin')                           │
+│ • created_at (timestamptz)                                 │
+└─────────────────────────────────────────────────────────────┘
+         │
+         │ (one-to-many)
+         ▼
+┌─────────────────────────────────────────────────────────────┐
+│ BOOKINGS TABLE                                              │
+├─────────────────────────────────────────────────────────────┤
+│ • id (uuid, PK)                                            │
+│ • user_id (uuid, FK → users.id)                           │
+│ • train_id (uuid, FK → trains.id)                         │
+│ • booking_date (date)                                      │
+│ • travel_date (date)                                       │
+│ • class_type (text: '1st' | '2nd' | '3rd')               │
+│ • total_seats (integer)                                    │
+│ • total_fare (decimal)                                     │
+│ • booking_status (text: 'confirmed' | 'cancelled')        │
+│ • payment_status (text: 'completed' | 'pending')          │
+│ • quarter (text: 'Q1' | 'Q2' | 'Q3' | 'Q4')              │
+│ • created_at (timestamptz)                                 │
+└─────────────────────────────────────────────────────────────┘
+         │
+         │ (one-to-many)
+         ▼
+┌─────────────────────────────────────────────────────────────┐
+│ PASSENGERS TABLE                                            │
+├─────────────────────────────────────────────────────────────┤
+│ • id (uuid, PK)                                            │
+│ • booking_id (uuid, FK → bookings.id)                     │
+│ • passenger_name (text)                                    │
+│ • age (integer)                                            │
+│ • gender (text: 'Male' | 'Female' | 'Other')             │
+│ • seat_number (text)                                       │
+│ • created_at (timestamptz)                                 │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ TRAINS TABLE                                                │
+├─────────────────────────────────────────────────────────────┤
+│ • id (uuid, PK)                                            │
+│ • train_number (text, unique)                              │
+│ • train_name (text)                                        │
+│ • origin_station (text)                                    │
+│ • destination_station (text)                               │
+│ • departure_time (time)                                    │
+│ • arrival_time (time)                                      │
+│ • total_seats_first_class (integer)                        │
+│ • total_seats_second_class (integer)                       │
+│ • total_seats_third_class (integer)                        │
+│ • fare_first_class (decimal)                               │
+│ • fare_second_class (decimal)                              │
+│ • fare_third_class (decimal)                               │
+│ • created_at (timestamptz)                                 │
+└─────────────────────────────────────────────────────────────┘
+         │
+         │ (one-to-many)
+         ▼
+    [Bookings Table]
+
+
+APPLICATION FLOW
+================
+
+1. AUTHENTICATION FLOW
+   ┌──────────┐
+   │  Login   │ ──→ Caesar Cipher Decrypt ──→ JWT Token ──→ localStorage
+   └──────────┘                                                    │
+                                                                   ▼
+                                                          Protected Routes
+
+2. USER BOOKING FLOW
+   Search Trains ──→ View Results ──→ Select Train ──→ Enter Details ──→ Confirm Booking
+                                           │
+                                           ├── Choose Class
+                                           ├── Add Passengers (1-10)
+                                           └── Review Total Fare
+
+3. ADMIN REPORTING FLOW
+   Admin Login ──→ Dashboard ──→ Reports/Bookings/Occupancy
+                                        │
+                                        ├── All Bookings Table
+                                        ├── Places by Class Report
+                                        ├── Quarterly Report
+                                        └── Occupancy Report
+
+
+API ENDPOINTS
+=============
+
+Authentication:
+├── POST   /api/auth/register       # Register new user
+└── POST   /api/auth/login          # User login
+
+Trains:
+├── GET    /api/trains               # Get all trains
+├── GET    /api/trains/search       # Search with filters
+└── GET    /api/trains/:id/availability  # Get seat availability
+
+Bookings:
+├── POST   /api/bookings            # Create booking
+├── GET    /api/bookings/history    # User's bookings
+└── PATCH  /api/bookings/:id/cancel # Cancel booking
+
+Admin (Protected):
+├── GET    /api/admin/bookings      # All bookings
+├── GET    /api/admin/reports/places-by-class    # Places report
+├── GET    /api/admin/reports/bookings-by-quarter # Quarter report
+└── GET    /api/admin/reports/train-occupancy    # Occupancy report
+
+
+TECHNOLOGY STACK
+================
+
+Frontend:
+├── React 18              (UI framework)
+├── TypeScript           (Type safety)
+├── React Router v6      (Navigation)
+├── Tailwind CSS         (Styling)
+└── Lucide React         (Icons)
+
+Backend:
+├── Node.js              (Runtime)
+├── Express              (Web framework)
+├── JWT                  (Authentication)
+└── Caesar Cipher        (Password encryption)
+
+Database:
+├── Supabase             (BaaS platform)
+├── PostgreSQL           (Database)
+└── Row Level Security   (Data protection)
+
+Build Tools:
+├── Vite                 (Build tool)
+├── TypeScript Compiler  (Type checking)
+└── ESLint              (Linting)
+
+
+RUNNING THE APPLICATION
+=======================
+
+Terminal 1 (Backend):
+$ npm run dev:server
+→ Server running on http://localhost:3001
+
+Terminal 2 (Frontend):
+$ npm run dev
+→ App running on http://localhost:5173
+
+Browser:
+→ Navigate to http://localhost:5173
+→ Login as admin: admin@railway.com / admin123
+→ Or register a new account
+
+
+FILE COUNT SUMMARY
+==================
+
+Documentation:     7 files
+Backend Code:      7 files
+Frontend Code:    17 files
+Config Files:      8 files
+Total:           39+ source files (excluding node_modules)
+
+
+SECURITY FEATURES
+=================
+
+✓ Password Encryption (Caesar Cipher)
+✓ JWT Authentication
+✓ Protected Routes
+✓ Role-Based Access Control
+✓ Row Level Security (RLS)
+✓ Input Validation
+✓ SQL Injection Prevention
+✓ CORS Configuration
+✓ Error Handling
+
+
+SAMPLE DATA
+===========
+
+Trains: 8 pre-loaded trains
+Routes: Mumbai, Delhi, Kolkata, Chennai, Bangalore, Hyderabad, Goa
+Admin Account: admin@railway.com / admin123
+Classes: 1st (50 seats), 2nd (100 seats), 3rd (150 seats)
+
+
+BUILD OUTPUT
+============
+
+Production Build:
+├── dist/index.html                 (0.48 kB)
+├── dist/assets/index-*.css        (19.93 kB)
+└── dist/assets/index-*.js        (238.46 kB)
+
+Total: ~260 kB (68 kB gzipped)
+
+=========================================
+END OF PROJECT STRUCTURE
+=========================================
